@@ -41,6 +41,8 @@ async function register(req, res) {
       data: { user: publicUser(user), accessToken: token },
     });
   } catch (error) {
+    console.error('REGISTER ERROR:', error);
+
     if (error.name === 'ValidationError') {
       return res.status(400).json({
         success: false,

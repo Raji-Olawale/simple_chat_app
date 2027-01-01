@@ -28,7 +28,6 @@ function errorHandler(error, req, res, next) {
   if (res.headersSent) {
     return next(error);
   }
-console.error("REAL ERROR:", req.method, req.originalUrl, req.headers.origin, err.stack);
   console.error('[API ERROR]', {
     method: req.method,
     url: redactSensitiveUrl(req.originalUrl),
