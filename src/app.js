@@ -25,6 +25,10 @@ app.use(cors({
     callback(null, false);
   },
 }));
+
+app.set("trust proxy", 1); // trust one proxy in front of us (Railway)
+
+// rate limiter, CORS and routes come after
 app.use(express.json({ limit: '1mb' }));
 app.use('/api', apiLimiter);
 app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerDefinition));
