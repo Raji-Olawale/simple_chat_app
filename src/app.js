@@ -9,8 +9,22 @@ const swaggerDefinition = require('./config/swagger');
 
 const app = express();
 
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 app.use(helmet());
-app.use(cors({ origin: process.env.CORS_ORIGIN || '*' }));
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    console.log('Blocked origin:', origin);
+    callback(null, false);
+  },
+}));
 app.use(express.json({ limit: '1mb' }));
 app.use('/api', apiLimiter);
 app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerDefinition));
