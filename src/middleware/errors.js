@@ -5,10 +5,36 @@ function notFound(req, res) {
   });
 }
 
+function redactSensitiveUrl(originalUrl) {
+  const [pathname, query] = originalUrl.split('?');
+  if (!query) return pathname;
+
+  const safeQuery = query
+    .split('&')
+    .map((part) => {
+      const [rawKey, ...rest] = part.split('=');
+      const key = decodeURIComponent(rawKey.replace(/\+/g, ' ')).toLowerCase();
+      if (/password|pass|token|authorization|secret|api[_-]?key|jwt/.test(key)) {
+        return `${rawKey}=[REDACTED]`;
+      }
+      return rest.length ? `${rawKey}=${rest.join('=')}` : rawKey;
+    })
+    .join('&');
+
+  return `${pathname}?${safeQuery}`;
+}
+
 function errorHandler(error, req, res, next) {
   if (res.headersSent) {
     return next(error);
   }
+
+  console.error('[API ERROR]', {
+    method: req.method,
+    url: redactSensitiveUrl(req.originalUrl),
+    origin: req.headers.origin || '(no Origin header)',
+    stack: error?.stack || String(error),
+  });
 
   if (error.name === 'CastError') {
     return res.status(400).json({ success: false, message: 'Invalid identifier' });
